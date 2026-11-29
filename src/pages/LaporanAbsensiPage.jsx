@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AbsensiGrid from '../components/AbsensiGrid';
-import { daysOfMonth, daysOfRange, thisMonthWib, todayWib } from '../lib/attendanceGrid';
+import RentangTanggal from '../components/RentangTanggal';
 import {
-  buildGridRows, buildRecMap, computeRecap, computeRecapTotals, gridCellText, presentCount
+  buildGridRows, buildRecMap, computeRecap, computeRecapTotals, daysOfMonth, daysOfRange,
+  gridCellText, normalizeRentang, presentCount, thisMonthWib, todayWib
 } from '../lib/attendanceGrid';
 import { getOvertimeByEmployee } from '../lib/overtimeService';
 import { listenAllTherapists } from '../lib/therapistService';
@@ -63,26 +64,35 @@ export default function LaporanAbsensiPage({ active, user }) {
     return () => unsub();
   }, [active]);
 
+  const rentang = useMemo(
+    () => normalizeRentang(startDate, endDate),
+    [startDate, endDate]
+  );
   const days = useMemo(
-    () => (period === 'bulan' ? daysOfMonth(month) : daysOfRange(startDate, endDate)),
-    [period, month, startDate, endDate]
+    () => (period === 'bulan' ? daysOfMonth(month) : daysOfRange(rentang.start, rentang.end)),
+    [period, month, rentang.start, rentang.end]
   );
   const first = days[0]?.date || '';
   const last = days[days.length - 1]?.date || '';
 
-  const loadAutoOvertime = useCallback(async (from, to) => {
-    if (!from || !to) return;
-    try {
-      setAutoOt(await getOvertimeByEmployee(from, to));
-    } catch (e) {
-      console.warn('lembur otomatis gagal dimuat', e);
-      setAutoOt({});
-    }
-  }, []);
-
+  // Kosongkan dulu supaya kolom Lo/Tot tidak pernah menampilkan angka periode
+  // sebelumnya. `batal` mencegah respons lama menimpa periode yang baru
+  // dipilih (rentang sering diubah beberapa kali berturut-turut).
   useEffect(() => {
-    if (active) loadAutoOvertime(first, last);
-  }, [active, first, last, loadAutoOvertime]);
+    if (!active || !first || !last) {
+      setAutoOt({});
+      return undefined;
+    }
+    let batal = false;
+    setAutoOt({});
+    getOvertimeByEmployee(first, last)
+      .then((rows) => { if (!batal) setAutoOt(rows); })
+      .catch((e) => {
+        console.warn('lembur otomatis gagal dimuat', e);
+        if (!batal) setAutoOt({});
+      });
+    return () => { batal = true; };
+  }, [active, first, last]);
 
   // Dipakai grid: begitu data tabel termuat, simpan di sini untuk ringkasan
   // dan export Excel.
@@ -157,7 +167,13 @@ export default function LaporanAbsensiPage({ active, user }) {
   }
 
   const rangeTooLong = days.length > 62;
-  const periodLabel = period === 'bulan' ? month : (first === last ? first : `${first} s/d ${last}`);
+  const periodLabel = period === 'bulan' ? month
+    : (rentang.start === rentang.end ? rentang.start : `${rentang.start} s/d ${rentang.end}`);
+  const rentangHint = rentang.incomplete
+    ? `Tanggal kosong otomatis dirapikan menjadi ${rentang.start} s/d ${rentang.end}.`
+    : rentang.reversed
+      ? `Urutan tanggal dibalik menjadi ${rentang.start} s/d ${rentang.end}.`
+      : `Menampilkan ${rentang.start} s/d ${rentang.end} (${days.length} hari).`;
 
   return (
     <div className="kasir-page">
@@ -178,6 +194,15 @@ export default function LaporanAbsensiPage({ active, user }) {
         </p>
       )}
 
+      {period === 'rentang' && (
+        <RentangTanggal
+          startDate={startDate}
+          endDate={endDate}
+          onChange={(start, end) => { setStartDate(start); setEndDate(end); }}
+          hint={rentangHint}
+        />
+      )}
+
       <AbsensiGrid
         active={active}
         employees={employees}
@@ -196,18 +221,7 @@ export default function LaporanAbsensiPage({ active, user }) {
             Bulan
             <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
           </label>
-        ) : (
-          <>
-            <label>
-              Dari
-              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </label>
-            <label>
-              Sampai
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-            </label>
-          </>
-        )}
+        ) : null}
         actions={(
           <button
             type="button"
