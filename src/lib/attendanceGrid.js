@@ -1,5 +1,5 @@
-import { ATTENDANCE_TYPES } from './constants';
-import { businessDate, shiftBusinessDate } from './businessDate';
+import { ATTENDANCE_TYPES } from './constants.js';
+import { businessDate, shiftBusinessDate } from './businessDate.js';
 
 /**
  * Bagian "purnama" dari grid absensi: token status, daftar hari, dan
@@ -92,6 +92,30 @@ export function daysOfRange(start, end) {
     });
   }
   return out;
+}
+
+/**
+ * Rapikan dua input tanggal sebelum dipakai halaman laporan.
+ *
+ * Input `<input type="date">` bisa dikosongkan atau diisi terbalik. Kalau
+ * dibiarkan, `daysOfRange` menghasilkan daftar kosong sehingga grid kehilangan
+ * semua kolom tanggal, sementara rekap/Excel masih memakai data lama. Di sini
+ * rentang dijamin terisi dan terurut; penandanya dipakai halaman untuk
+ * menjelaskan apa yang otomatis diperbaiki.
+ */
+export function normalizeRentang(start, end, fallback = todayWib()) {
+  const pola = /^\d{4}-\d{2}-\d{2}$/;
+  const a = typeof start === 'string' && pola.test(start) ? start : '';
+  const b = typeof end === 'string' && pola.test(end) ? end : '';
+  const incomplete = !a || !b;
+  const dari = a || b || fallback;
+  const sampai = b || a || fallback;
+  return {
+    start: dari <= sampai ? dari : sampai,
+    end: dari <= sampai ? sampai : dari,
+    incomplete,
+    reversed: !incomplete && a > b
+  };
 }
 
 /**

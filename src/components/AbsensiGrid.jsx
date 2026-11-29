@@ -62,8 +62,15 @@ export default function AbsensiGrid({
   const list = Array.isArray(days) ? days : [];
 
   const load = useCallback(async ({ throwOnError = false } = {}) => {
-    if (!list.length) { setRecords([]); return; }
     const requestId = ++loadRequestId.current;
+    setMessage('');
+    if (!list.length) {
+      // Beri tahu parent juga: tanpa tanggal, ringkasan dan Excel ikut dikosongkan.
+      setRecords([]);
+      if (notifyRef.current) notifyRef.current([]);
+      setLoading(false);
+      return [];
+    }
     setLoading(true);
     try {
       const rows = await getAttendanceRange(list[0].date, list[list.length - 1].date, outletFilter || undefined);
@@ -72,7 +79,11 @@ export default function AbsensiGrid({
       if (notifyRef.current) notifyRef.current(rows);
       return rows;
     } catch (e) {
-      if (loadRequestId.current === requestId) setMessage('Gagal memuat absensi: ' + e.message);
+      if (loadRequestId.current === requestId) {
+        setRecords([]);
+        if (notifyRef.current) notifyRef.current([]);
+        setMessage('Gagal memuat absensi: ' + e.message);
+      }
       if (throwOnError) throw e;
       return null;
     } finally {
@@ -85,6 +96,14 @@ export default function AbsensiGrid({
     if (active) load();
     return () => invalidateLoadRequest(loadRequestId);
   }, [active, load]);
+
+  // Editor sel menyimpan ke `cellEdit.date`. Kalau periode diganti saat editor
+  // masih terbuka, tanggal itu bisa di luar rentang baru — tutup dulu supaya
+  // koreksi tidak diam-diam menulis ke tanggal lama.
+  useEffect(() => {
+    setCellEdit(null);
+    setCellDraft({});
+  }, [first, last]);
 
   // employeeId|date -> record. Satu baris attendance per orang per tanggal,
   // jadi tidak mungkin ada dua entri untuk sel yang sama.
@@ -210,15 +229,15 @@ export default function AbsensiGrid({
   /**
    * Status clicked langsung tersimpan supaya kasir tidak perlu menekan
    * Simpan cuma untuk menandai hadir. Editor tetap terbuka supaya jam pulang
-   * dan menit lembur bisa langsung diisi afterwards.
+   * dan menit lembur bisa langsung diisi setelahnya.
    */
   async function pickStatus(value) {
     const draftNext = {
       ...cellDraft,
       status: value,
       lembur: value === ATTENDANCE_TYPES.LIBUR ? '' : cellDraft.lembur,
-      // Pilih Hadir berarti hadir tepat waktu. Menyorot telat di sini
-      //bisa muncul kalau ada angka yang tertinggal dari sebelumnya.
+      // Pilih Hadir berarti hadir tepat waktu. Catatan telat dihapus supaya
+      // angka lama tidak terbawa ke status baru.
       telat: value === ATTENDANCE_TYPES.HADIR ? '' : cellDraft.telat
     };
     setCellDraft(draftNext);
