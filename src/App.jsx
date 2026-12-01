@@ -77,7 +77,7 @@ const PAGES = {
   laporanDiskon: { label: 'Laporan Diskon', icon: '🏷️', Component: LaporanDiskonPage, global: true },
   slipGaji: { label: 'Slip Gaji', icon: '💵', Component: SlipGajiPage, global: true, officeOnly: true },
   transaksiTerapis: { label: 'Transaksi Terapis', icon: '🔍', Component: TransaksiTerapisPage, global: true, officeOnly: true },
-  revenueSementara: { label: 'Revenue Sementara', icon: '📊', Component: RevenueSementaraPage, global: true, officeOnly: true },
+  revenueSementara: { label: 'Revenue Sementara', icon: '📊', Component: RevenueSementaraPage, global: true },
   pemeriksaanSistem: { label: 'Pemeriksaan Sistem', icon: '🔎', Component: PemeriksaanSistemPage, global: true, officeOnly: true },
   supervisor: { label: 'Supervisor', icon: '🛡️', Component: SupervisorPage, global: true, officeOnly: true },
   kelolaTerapis: { label: 'Kelola Terapis', icon: '👥', Component: KelolaTerapisPage, global: true, adminOnly: true },
@@ -133,7 +133,7 @@ const KASIR_HOME_TILES = [
   { key: 'oncall', icon: '🏨', title: 'Oncall', sub: 'Massage ke hotel' },
   { key: 'reservasi', icon: '🗓️', title: 'Reservasi', sub: 'Check-in tamu' },
   { key: 'struk', icon: '🧾', title: 'Struk', sub: 'Cetak / ulang struk' },
-  { key: 'dashboardTerapis', icon: '🧑‍⚕️', title: 'Dashboard Terapis', sub: 'Ambil tamu · break · lembur', board: true },
+  { key: 'revenueSementara', icon: '📊', title: 'Revenue Sementara', sub: 'Omzet berjalan hari ini' },
   { key: 'absensi', icon: '✅', title: 'Absensi', sub: 'Hadir / izin terapis' }
 ];
 
