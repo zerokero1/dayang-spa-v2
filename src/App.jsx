@@ -41,6 +41,7 @@ const LaporanProduksiPage = lazy(() => import('./pages/LaporanProduksiPage'));
 const OrderStockPage = lazy(() => import('./pages/OrderStockPage'));
 const LaporanDiskonPage = lazy(() => import('./pages/LaporanDiskonPage'));
 const SlipGajiPage = lazy(() => import('./pages/SlipGajiPage'));
+const StaffRekeningPage = lazy(() => import('./pages/StaffRekeningPage'));
 const TransaksiTerapisPage = lazy(() => import('./pages/TransaksiTerapisPage'));
 const RevenueSementaraPage = lazy(() => import('./pages/RevenueSementaraPage'));
 const PemeriksaanSistemPage = lazy(() => import('./pages/PemeriksaanSistemPage'));
@@ -75,6 +76,7 @@ const PAGES = {
   belumDitandai: { label: 'Belum Ditandai Lunas', icon: '🚩', Component: LaporanBelumDitandaiPage, global: true },
   laporanDiskon: { label: 'Laporan Diskon', icon: '🏷️', Component: LaporanDiskonPage, global: true },
   slipGaji: { label: 'Slip Gaji', icon: '💵', Component: SlipGajiPage, global: true, officeOnly: true },
+  staffRekening: { label: 'Staff Rekening', icon: '🏦', Component: StaffRekeningPage, global: true, officeOnly: true },
   transaksiTerapis: { label: 'Transaksi Terapis', icon: '🔍', Component: TransaksiTerapisPage, global: true, officeOnly: true },
   revenueSementara: { label: 'Revenue Sementara', icon: '📊', Component: RevenueSementaraPage, global: true },
   pemeriksaanSistem: { label: 'Pemeriksaan Sistem', icon: '🔎', Component: PemeriksaanSistemPage, global: true, officeOnly: true },
@@ -91,7 +93,8 @@ const PAGES = {
   dashboardTerapis: { label: 'Dashboard Terapis', icon: '🧑‍⚕️', Component: DashboardTerapisPage, global: true },
   laporanProduksi: { label: 'Laporan Produksi', icon: '🎯', Component: LaporanProduksiPage, global: true },
   logAktivitas: { label: 'Log Aktivitas', icon: '📜', Component: LogAktivitasPage, global: true, officeOnly: true },
-  periksaKomisi: { label: 'Periksa Komisi', icon: '💰', Component: PeriksaKomisiPage, global: true, officeOnly: true }
+  periksaKomisi: { label: 'Periksa Komisi', icon: '💰', Component: PeriksaKomisiPage, global: true, officeOnly: true },
+  staffRekening: { label: 'Staff Rekening', icon: '🏦', Component: StaffRekeningPage, global: true, officeOnly: true }
 };
 
 // Pengelompokan menu sidebar. Sebagian besar halaman dalam daftar PAGES
@@ -102,7 +105,7 @@ const NAV_GROUPS = [
   { label: 'Operasional', keys: ['kasir', 'oncall', 'ambilOrder', 'reservasi', 'status', 'struk', 'dashboard', 'ringkasan'] },
   { label: 'Terapis & Absensi', keys: ['absensi', 'dashboardTerapis', 'kelolaTerapis', 'overtime'] },
   { label: 'Stok', keys: ['stok', 'orderStock', 'kelolaTreatment'] },
-  { label: 'Laporan', keys: ['laporan', 'laporanAbsensi', 'laporanInventory', 'laporanOvertime', 'laporanPemakaianStok', 'laporanProduksi', 'laporanDiskon', 'jadwalMingguan', 'laporanKeseluruhan', 'revenueSementara', 'belumDitandai', 'slipGaji', 'periksaKomisi', 'transaksiTerapis', 'logAktivitas'] },
+  { label: 'Laporan', keys: ['laporan', 'laporanAbsensi', 'laporanInventory', 'laporanOvertime', 'laporanPemakaianStok', 'laporanProduksi', 'laporanDiskon', 'jadwalMingguan', 'laporanKeseluruhan', 'revenueSementara', 'belumDitandai', 'slipGaji', 'staffRekening', 'periksaKomisi', 'transaksiTerapis', 'logAktivitas'] },
   { label: 'Sistem', keys: ['koreksiBooking', 'koreksiOncall', 'pemeriksaanSistem', 'supervisor'] }
 ];
 
